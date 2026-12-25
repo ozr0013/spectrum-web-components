@@ -23,6 +23,7 @@ import modalStyles from '@spectrum-web-components/modal/src/modal.css.js';
 import modalWrapperStyles from '@spectrum-web-components/modal/src/modal-wrapper.css.js';
 import { FocusVisiblePolyfillMixin } from '@spectrum-web-components/shared';
 import { firstFocusableIn } from '@spectrum-web-components/shared/src/first-focusable-in.js';
+import { userFocusableSelector } from '@spectrum-web-components/shared/src/focusable-selectors.js';
 
 import '@spectrum-web-components/button/sp-button.js';
 import '@spectrum-web-components/underlay/sp-underlay.js';
@@ -85,7 +86,7 @@ export class DialogBase extends FocusVisiblePolyfillMixin(SpectrumElement) {
 
   public override async focus(): Promise<void> {
     if (this.shadowRoot) {
-      const firstFocusable = firstFocusableIn(this.dialog);
+      const firstFocusable = this.firstFocusableForDialog();
       if (firstFocusable) {
         if ((firstFocusable as SpectrumElement).updateComplete) {
           await firstFocusable.updateComplete;
@@ -98,6 +99,57 @@ export class DialogBase extends FocusVisiblePolyfillMixin(SpectrumElement) {
     } else {
       super.focus();
     }
+  }
+
+  /**
+   * Prefer focusable content in the default slot over footer and
+   * `slot="button"` actions, even when those actions appear first in
+   * light-DOM order.
+   */
+  private firstFocusableForDialog(): SpectrumElement | null {
+    const root = this.dialog as HTMLElement;
+    return (
+      this.firstFocusableInDialogSlot(root) ||
+      this.firstFocusableInDialogSlot(root, 'footer') ||
+      this.firstFocusableInDialogSlot(root, 'button') ||
+      firstFocusableIn(root)
+    );
+  }
+
+  private firstFocusableInDialogSlot(
+    root: HTMLElement,
+    slotName?: string
+  ): SpectrumElement | null {
+    const children = Array.from(root.children) as HTMLElement[];
+    for (const child of children) {
+      const slot = child.getAttribute('slot');
+      if (slotName ? slot !== slotName : !!slot) {
+        continue;
+      }
+      const focusable = this.firstFocusableInElement(child);
+      if (focusable) {
+        return focusable;
+      }
+    }
+    return null;
+  }
+
+  private firstFocusableInElement(
+    element: HTMLElement
+  ): SpectrumElement | null {
+    if (element instanceof HTMLSlotElement) {
+      for (const assigned of element.assignedElements({ flatten: true })) {
+        const focusable = this.firstFocusableInElement(assigned as HTMLElement);
+        if (focusable) {
+          return focusable;
+        }
+      }
+      return null;
+    }
+    if (element.matches(userFocusableSelector)) {
+      return element as SpectrumElement;
+    }
+    return firstFocusableIn(element);
   }
 
   private animating = false;
