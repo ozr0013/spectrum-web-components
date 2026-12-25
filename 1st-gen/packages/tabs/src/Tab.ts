@@ -91,7 +91,12 @@ export class Tab extends FocusVisiblePolyfillMixin(
     super.updated(changes);
     if (changes.has('selected')) {
       this.setAttribute('aria-selected', this.selected ? 'true' : 'false');
-      this.setAttribute('tabindex', this.selected ? '0' : '-1');
+    }
+    if (changes.has('selected') || changes.has('disabled')) {
+      this.setAttribute(
+        'tabindex',
+        this.selected && !this.disabled ? '0' : '-1'
+      );
     }
     if (changes.has('disabled')) {
       if (this.disabled) {

@@ -406,6 +406,14 @@ export class Tabs extends SizedMixin(Focusable, { noDefaultSize: true }) {
     if (changedProperties.has('selected')) {
       this.scrollToSelection();
     }
+    if (changedProperties.has('disabled')) {
+      this.rovingTabindexController.manageTabindexes();
+    }
+    this.tabs.forEach((tab) => {
+      if (this.disabled || tab.disabled) {
+        tab.setAttribute('tabindex', '-1');
+      }
+    });
   }
 
   protected managePanels(): void {

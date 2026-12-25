@@ -127,6 +127,35 @@ describe('Tabs', () => {
     expect(tabs.selected).to.equal('second');
   });
 
+  it('does not keep disabled `sp-tabs` or `sp-tab` tabbable', async () => {
+    const tabs = await createTabs();
+    const selectedTab = tabs.querySelector('sp-tab[selected]') as Tab;
+    const tab3 = tabs.querySelector('[label="Tab 3"]') as Tab;
+
+    expect(selectedTab.getAttribute('tabindex')).to.equal('0');
+
+    tabs.disabled = true;
+    await elementUpdated(tabs);
+    await elementUpdated(selectedTab);
+    expect(selectedTab.disabled).to.be.true;
+    expect(selectedTab.getAttribute('tabindex')).to.equal('-1');
+    expect(tab3.getAttribute('tabindex')).to.equal('-1');
+
+    tabs.disabled = false;
+    await elementUpdated(tabs);
+    await elementUpdated(selectedTab);
+    expect(selectedTab.disabled).to.be.false;
+    expect(selectedTab.getAttribute('tabindex')).to.equal('0');
+
+    tab3.disabled = true;
+    await elementUpdated(tab3);
+    expect(tab3.getAttribute('tabindex')).to.equal('-1');
+
+    tab3.disabled = false;
+    await elementUpdated(tab3);
+    expect(tab3.getAttribute('tabindex')).to.equal('-1');
+  });
+
   it('reflects selected tab with selected property', async () => {
     const tabs = await createTabs();
 
