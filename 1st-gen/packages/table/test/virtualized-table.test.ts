@@ -24,6 +24,7 @@ import type {
   Table,
   TableCheckboxCell,
   TableHeadCell,
+  TableRenderItem,
   TableRow,
 } from '@spectrum-web-components/table';
 
@@ -75,6 +76,33 @@ describe('Virtualized Table', () => {
     await elementUpdated(el);
 
     expect(el.size).to.equal('s');
+  });
+
+  it('accepts `renderItem` returning `HTMLElement[]`', async () => {
+    const renderItemElements: TableRenderItem = (_item, index) => {
+      const cell = document.createElement('sp-table-cell');
+      cell.textContent = `Row ${index}`;
+      return [cell];
+    };
+    const el = await fixture<Table>(html`
+      <sp-table
+        size="s"
+        style="height: 120px"
+        .items=${virtualItems}
+        .renderItem=${renderItemElements}
+        scroller
+      >
+        <sp-table-head>
+          <sp-table-head-cell>Column Title</sp-table-head-cell>
+        </sp-table-head>
+      </sp-table>
+    `);
+    await oneEvent(el, 'rangeChanged');
+    await elementUpdated(el);
+
+    const renderedCell = el.querySelector('sp-table-cell');
+    expect(renderedCell).to.exist;
+    expect(renderedCell?.textContent).to.include('Row');
   });
 
   it('creates tab stops for `<sp-table-head-cell sortable>`', async () => {

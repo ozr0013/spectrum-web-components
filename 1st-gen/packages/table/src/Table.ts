@@ -56,6 +56,20 @@ export interface TableItem extends Record<string, unknown> {
 }
 
 /**
+ * Values that `renderItem` may return. Documentation examples return
+ * `HTMLElement[]`, while Lit templates return `TemplateResult`.
+ */
+export type TableRenderItemResult =
+  | TemplateResult
+  | HTMLElement
+  | HTMLElement[];
+
+export type TableRenderItem = (
+  item: Record<string, unknown>,
+  index: number
+) => TableRenderItemResult;
+
+/**
  * @element sp-table
  *
  * @fires rangeChanged - Announces a change in the range of visible cells on the table body
@@ -70,16 +84,11 @@ export class Table extends SizedMixin(SpectrumElement, {
     return [styles];
   }
 
-  get renderItem(): (
-    item: Record<string, unknown>,
-    index: number
-  ) => TemplateResult {
+  get renderItem(): TableRenderItem {
     return this._renderItem;
   }
 
-  set renderItem(
-    fn: (item: Record<string, unknown>, index: number) => TemplateResult
-  ) {
+  set renderItem(fn: TableRenderItem) {
     this._renderItem = (
       item: Record<string, unknown>,
       index: number
@@ -577,7 +586,7 @@ export class Table extends SizedMixin(SpectrumElement, {
 
     const config: VirtualizeDirectiveConfig<Record<string, unknown>> = {
       items: this.items,
-      renderItem: this.renderItem,
+      renderItem: this._renderItem,
       scroller: this.scroller,
     };
     render(
