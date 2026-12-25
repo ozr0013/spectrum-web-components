@@ -110,6 +110,7 @@ export class ActionButton extends SizedMixin(ButtonBase, {
   public set selected(value: boolean) {
     const oldValue = this._selected;
     this._selected = value;
+    this.toggleAttribute('selected', value);
     this.requestUpdate('selected', oldValue);
     if (window.__swc?.DEBUG) {
       window.__swc.warn(

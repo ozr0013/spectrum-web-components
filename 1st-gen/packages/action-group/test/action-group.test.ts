@@ -767,6 +767,40 @@ describe('ActionGroup', () => {
       'Updates value of `selected`'
     );
   });
+  it('dispatches `change` after the selected attribute reflects', async () => {
+    const el = await fixture<ActionGroup>(html`
+      <sp-action-group label="Selects Single Group" selects="single">
+        <sp-action-button value="1">One</sp-action-button>
+        <sp-action-button value="2">Two</sp-action-button>
+        <sp-action-button value="3">Three</sp-action-button>
+      </sp-action-group>
+    `);
+    const buttons = Array.from(
+      el.querySelectorAll('sp-action-button')
+    ) as ActionButton[];
+
+    await elementUpdated(el);
+
+    let selectedValueOnChange: string | null | undefined;
+    let selectedAttributeOnChange = false;
+    el.addEventListener('change', () => {
+      const selectedButton = el.querySelector(
+        'sp-action-button[selected]'
+      ) as ActionButton | null;
+      selectedValueOnChange = selectedButton?.getAttribute('value');
+      selectedAttributeOnChange = !!buttons[1].hasAttribute('selected');
+    });
+
+    buttons[1].click();
+
+    await waitUntil(
+      () => selectedValueOnChange !== undefined,
+      'change event dispatched'
+    );
+
+    expect(selectedAttributeOnChange).to.be.true;
+    expect(selectedValueOnChange).to.equal('2');
+  });
   it('does not respond to clicks on itself', async () => {
     const el = await fixture<ActionGroup>(html`
       <sp-action-group label="Selects Single Group" selects="single">
