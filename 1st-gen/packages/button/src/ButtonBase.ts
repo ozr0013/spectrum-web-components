@@ -121,8 +121,15 @@ export class ButtonBase extends ObserveSlotText(LikeAnchor(Focusable), '', [
       if (path.includes(this.anchorElement)) {
         return false;
       }
-      // Click HTML anchor element by proxy, but only for non-modified clicks
+      // Click HTML anchor element by proxy, but only for non-modified clicks.
+      // The synthetic click must not bubble back to the host, or listeners
+      // receive both the proxied click and the original click.
+      const stopSyntheticClick = (syntheticEvent: Event): void => {
+        syntheticEvent.stopPropagation();
+      };
+      this.anchorElement.addEventListener('click', stopSyntheticClick);
       this.anchorElement.click();
+      this.anchorElement.removeEventListener('click', stopSyntheticClick);
       handled = true;
       return handled;
       // if the button type is `submit` or `reset`

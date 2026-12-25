@@ -435,4 +435,29 @@ describe('ActionButton', () => {
     await elementUpdated(el);
     expect(clicked).to.be.true;
   });
+  it('dispatches one click event when `href` and `download` are set', async () => {
+    const el = await fixture<ActionButton>(html`
+      <sp-action-button href="#download" download="file.txt">
+        Download
+      </sp-action-button>
+    `);
+
+    await elementUpdated(el);
+
+    el.shadowRoot
+      ?.querySelector('.anchor')
+      ?.addEventListener('click', (event: Event) => {
+        event.preventDefault();
+      });
+
+    let clickCount = 0;
+    el.addEventListener('click', () => {
+      clickCount += 1;
+    });
+
+    el.click();
+    await elementUpdated(el);
+
+    expect(clickCount).to.equal(1);
+  });
 });
