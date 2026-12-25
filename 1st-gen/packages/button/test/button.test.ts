@@ -582,6 +582,16 @@ describe('Button', () => {
 
       expect(el.tabIndex).to.equal(2);
     });
+    it('hides `#label` when host has `visibility: hidden`', async () => {
+      const el = await fixture<Button>(html`
+        <sp-button style="visibility: hidden">Button</sp-button>
+      `);
+
+      await elementUpdated(el);
+      const label = el.shadowRoot.querySelector('#label') as HTMLElement;
+      expect(getComputedStyle(el).visibility).to.equal('hidden');
+      expect(getComputedStyle(label).visibility).to.equal('hidden');
+    });
     it('swallows `click` interaction when `[disabled]`', async () => {
       const clickSpy = spy();
       const el = await fixture<Button>(html`

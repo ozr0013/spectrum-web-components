@@ -458,7 +458,9 @@
 
 #label,
 ::slotted([slot="icon"]) {
-  visibility: visible;
+  /* Inherit so host `visibility: hidden` is not overridden. Pending
+     animations still hide the label via the hide-icons-label keyframes. */
+  visibility: inherit;
   opacity: 1;
   transition: opacity var(--spectrum-button-animation-duration, 0.13s) ease-in-out;
 }
